@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDG Mind Map — One page per goal</title>
+  <style>
+    :root {
+      --ink: #14181c;
+      --ink-soft: #3a4450;
+      --mute: #6a7380;
+      --line: #d7dbe0;
+      --paper: #f4f2ec;
+      --board: #fbfaf7;
+      --field: #eceae3;
+      --accent: #1f4b63;
+      --hub: #1f4b63;
+      --font: Helvetica, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: #2a3038;
+      overflow: hidden;
+    }
+    .chrome {
+      position: fixed; inset: 0 0 auto 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.65rem 1rem;
+      background: rgba(20, 24, 28, 0.92);
+      color: #e8eaed;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-family: var(--font);
+      font-size: 1rem;
+    }
+    .chrome strong { font-weight: 600; }
+    .chrome a, .chrome button {
+      appearance: none; border: 1px solid rgba(255,255,255,0.18);
+      background: transparent; color: inherit; border-radius: 6px;
+      padding: 0.35rem 0.7rem; font: inherit; cursor: pointer; text-decoration: none;
+    }
+    .chrome a:hover, .chrome button:hover { background: rgba(255,255,255,0.08); }
+    .chrome .primary { background: var(--accent); border-color: var(--accent); }
+    .chrome-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .goal-jump {
+      max-width: 7.5rem; background: #1a1f25; color: #e8eaed;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 6px;
+      padding: 0.3rem 0.4rem; font: inherit;
+    }
+    .stage {
+      height: 100%;
+      padding: 3.4rem 1rem 1rem;
+      display: grid;
+      place-items: center;
+    }
+    .board-wrap {
+      width: min(96vw, 1280px);
+      aspect-ratio: 16 / 10;
+      max-height: calc(100vh - 4.4rem);
+    }
+    .board {
+      width: 100%; height: 100%;
+      background: var(--board);
+      border: 1px solid #9aa3ad;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(0.85rem, 1.8vw, 1.5rem);
+      overflow: hidden;
+    }
+    .board-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: end;
+      padding-bottom: 0.55rem;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 0.55rem;
+    }
+    .kicker {
+      margin: 0 0 0.25rem;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mute);
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+      line-height: 1.05;
+    }
+    .board-meta {
+      text-align: right;
+      font-family: var(--font);
+      font-size: 1rem;
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+    .board-meta b { color: var(--ink); }
+    .board-body {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 0.75rem;
+    }
+    .map-area {
+      min-height: 0;
+      position: relative;
+      background:
+        radial-gradient(circle at center, rgba(31,75,99,0.05) 0%, transparent 55%),
+        var(--paper);
+      border: 1px solid var(--line);
+    }
+    .map-area svg { width: 100%; height: 100%; display: block; }
+    .quotes-panel {
+      min-height: 0;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      overflow: auto;
+    }
+    .quotes-panel h2 {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mute);
+      font-weight: 700;
+    }
+    .quote {
+      border-top: 1px solid var(--line);
+      padding-top: 0.5rem;
+    }
+    .quote:first-of-type { border-top: 0; padding-top: 0; }
+    .quote p {
+      margin: 0;
+      font-family: var(--font);
+      font-size: clamp(0.78rem, 1.15vw, 0.92rem);
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .hub-logo {
+      stroke: rgba(20, 24, 28, 0.12);
+      stroke-width: 1;
+    }
+    .spoke { stroke: #9aa8b4; stroke-width: 1.25; fill: none; }
+    .theme-circle { stroke-width: 1.75; }
+    .theme-label {
+      fill: var(--ink);
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+    .theme-count {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+    .board-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 0.5rem; padding-top: 0.45rem;
+      border-top: 1px solid var(--line);
+      font-family: var(--font);
+      font-size: 0.9rem; color: var(--mute);
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .legend {
+      display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;
+      text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--ink-soft);
+    }
+    .legend i {
+      display: inline-block; border: 1.75px solid var(--accent); background: #dfe8ee;
+      border-radius: 50%; vertical-align: middle; margin-right: 0.25rem;
+    }
+    .hint {
+      position: fixed; bottom: 0.55rem; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.45); font-family: var(--font); font-size: 0.9rem; pointer-events: none;
+    }
+    @media (max-width: 800px) {
+      body { overflow: auto; }
+      .stage { height: auto; padding: 3.6rem 0.6rem 2rem; }
+      .board-wrap { width: 100%; aspect-ratio: auto; max-height: none; }
+      .board { height: auto; min-height: 75vh; }
+      .board-body { grid-template-columns: 1fr; }
+      .map-area { min-height: 48vh; }
+      .quotes-panel { max-height: none; }
+    }
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      body { background: #fff; overflow: visible; }
+      .chrome, .hint { display: none !important; }
+      .stage { padding: 0; height: auto; display: block; }
+      .board-wrap {
+        width: 277mm; height: 180mm; max-height: none; aspect-ratio: auto;
+        break-after: page; page-break-after: always; margin: 0 auto;
+      }
+      .board { height: 180mm; border-color: #bbb; }
+      .print-only-boards { display: block; }
+      .screen-board { display: none !important; }
+    }
+    .print-only-boards { display: none; }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div><strong>SDG mind map</strong> — circle size = response frequency</div>
+    <div class="chrome-actions">
+      <a href="./index.html">Summary boards</a>
+      <label class="visually-hidden" for="jump" style="position:absolute;left:-9999px">Jump to goal</label>
+      <select id="jump" class="goal-jump" aria-label="Jump to goal"></select>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="next" class="primary">Next</button>
+      <button type="button" id="print">Print / PDF</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="board-wrap screen-board">
+      <section class="board" aria-live="polite">
+        <header class="board-head">
+          <div>
+            <p class="kicker" id="kicker">Mind map · recurring answers</p>
+            <h1 id="title">Goal</h1>
+          </div>
+          <div class="board-meta">
+            <div><b id="meta-n">0</b> of 29 respondents</div>
+            <div>Slightly bigger = more mentions</div>
+            <div id="meta-themes">0 themes</div>
+          </div>
+        </header>
+        <div class="board-body">
+          <div class="map-area" id="map" role="img" aria-label="Mind map of recurring response themes"></div>
+          <aside class="quotes-panel" aria-label="Selected quotes">
+            <h2>Selected quotes</h2>
+            <div id="quotes"></div>
+          </aside>
+        </div>
+        <footer class="board-foot">
+          <span id="foot-left">Goal 01 / 17</span>
+          <span class="legend" id="legend">
+            <span><i id="leg-s" style="width:10px;height:10px"></i> few</span>
+            <span><i id="leg-m" style="width:18px;height:18px"></i> some</span>
+            <span><i id="leg-l" style="width:28px;height:28px"></i> many</span>
+            <span>n / 29 · centre: UN SDG icon</span>
+          </span>
+        </footer>
+      </section>
+    </div>
+    <div class="print-only-boards" id="print-boards"></div>
+  </div>
+
+  <div class="hint">Arrow keys · dropdown · Print exports all 17 goals</div>
+
+  <script>
+  (function () {
+    var N = 29;
+    var goals = [{"id": 1, "num": "01", "title": "No poverty", "themes": [{"label": "Affordable housing", "n": 21}, {"label": "Live-work spaces", "n": 11}, {"label": "Low-cost materials", "n": 9}, {"label": "Reuse vacant buildings", "n": 5}, {"label": "Quality over disposable", "n": 4}, {"label": "Limited direct power", "n": 4}], "quotes": [{"name": "Maria Ławrenow", "text": "Turn a vacant building into affordable housing with job workshops and a community kitchen."}, {"name": "Stefania", "text": "Design affordable, adaptable housing with low-cost local materials that lower financial barriers."}, {"name": "Giuliana Severina", "text": "Instead of just building cheap houses, design expandable starter homes — a solid core families can add rooms to as they save."}]}, {"id": 2, "num": "02", "title": "Zero hunger", "themes": [{"label": "Urban agriculture", "n": 21}, {"label": "Local food markets", "n": 9}, {"label": "Reuse leftover space", "n": 5}, {"label": "Sustainable food spaces", "n": 5}], "quotes": [{"name": "Giada Panetta", "text": "Integrate urban agriculture: community gardens, rooftop farms and local food spaces."}, {"name": "Stefania", "text": "In the face of rapid urbanization, we should treat buildings and urban spaces as sites of food production rather than mere consumption."}, {"name": "Giuliana Severina", "text": "Transform dead urban spaces — empty underground parking, warehouse roofs, disused buildings — into efficient food-growing areas."}]}, {"id": 3, "num": "03", "title": "Good health & wellbeing", "themes": [{"label": "Green space access", "n": 19}, {"label": "Daylight & air", "n": 17}, {"label": "Mental health", "n": 14}, {"label": "Walkable design", "n": 9}, {"label": "Non-toxic materials", "n": 7}, {"label": "Thermal comfort", "n": 5}], "quotes": [{"name": "Giuliana Severina", "text": "Treat buildings like a \"second skin\", eliminating synthetic glues and toxic paints in favor of raw, breathable materials like: clay, lime, and…"}, {"name": "Amelia Łysakowska", "text": "A public park with walking paths, outdoor gyms, and quiet relaxation areas."}, {"name": "Julia Uściłko", "text": "Prioritise biophilic design and sufficient daylight — not the bare minimum — with green space that supports wellbeing."}]}, {"id": 4, "num": "04", "title": "Quality education", "themes": [{"label": "Schools & libraries", "n": 20}, {"label": "Learning by making", "n": 11}, {"label": "Inclusive learning", "n": 10}, {"label": "Flexible classrooms", "n": 9}], "quotes": [{"name": "Maria Ławrenow", "text": "Make in every area school, that every child can have access to school (idea of 15 minutes city)."}, {"name": "Jakub Parzych", "text": "Schools need safe materials, good light and creative, flexible spaces."}, {"name": "Stefania", "text": "Open school libraries, workshops and sports halls to the neighbourhood after hours so campuses become shared learning hubs."}]}, {"id": 5, "num": "05", "title": "Gender equality", "themes": [{"label": "Inclusive facilities", "n": 22}, {"label": "Safe lighting & routes", "n": 13}, {"label": "Inclusive public space", "n": 10}, {"label": "Daily amenities", "n": 5}], "quotes": [{"name": "Giada Panetta", "text": "Architects can promote gender equality by designing safe and inclusive public spaces."}, {"name": "Maria Ławrenow", "text": "Baby changing area located where every parent can use them, not only in women restrooms."}, {"name": "Liwia Erlich", "text": "Make gender-neutral baby-changing rooms — men are also parents."}]}, {"id": 6, "num": "06", "title": "Clean water & sanitation", "themes": [{"label": "Rainwater harvesting", "n": 17}, {"label": "Drainage & sanitation", "n": 14}, {"label": "Greywater recycling", "n": 10}, {"label": "Water-efficient systems", "n": 6}], "quotes": [{"name": "Maria Ławrenow", "text": "Flush the toilets with rainwater not clean water, it helps to safe more clean water."}, {"name": "Aleksandra Drobińska", "text": "Designing more projects that collect rainwater and reuse it to water the surrounding gardens and greenery."}, {"name": "Giuliana Severina", "text": "Stop flushing drinking water down the toilet — filter greywater from showers to water plants and flush toilets."}]}, {"id": 7, "num": "07", "title": "Affordable & clean energy", "themes": [{"label": "Renewables & solar", "n": 21}, {"label": "Passive design", "n": 14}, {"label": "Insulation", "n": 7}, {"label": "Natural ventilation", "n": 5}], "quotes": [{"name": "Giada Panetta", "text": "Architects can reduce energy consumption by designing energy-efficient buildings, using passive strategies such as natural ventilation, solar…"}, {"name": "Stefania", "text": "We can contribute to clean energy by designing buildings that require as little energy as possible."}, {"name": "Miłosz Gochowski", "text": "Make energy production more decentralised — smaller eco plants at the local scale, not only building-level efficiency."}]}, {"id": 8, "num": "08", "title": "Decent work & growth", "themes": [{"label": "Local employment", "n": 26}, {"label": "Local artisans", "n": 14}, {"label": "Sustainable construction", "n": 5}, {"label": "Live-work economy", "n": 2}], "quotes": [{"name": "Amelia Łysakowska", "text": "Provide affordable workplaces, creating buildings and spaces that provide employment opportunities, support local businesses."}, {"name": "Marta Gdaniec", "text": "The architect can design healthy and safe workplaces, provide contracts with contractors that locally source materials."}, {"name": "Weronika", "text": "If possible, avoid unpaid internships and underpaid hours in architectural studios."}]}, {"id": 9, "num": "09", "title": "Industry & innovation", "themes": [{"label": "3D printing & tech", "n": 20}, {"label": "Less material use", "n": 12}, {"label": "Infrastructure", "n": 8}, {"label": "Modular / prefab", "n": 6}, {"label": "BIM & digital", "n": 5}], "quotes": [{"name": "Stefania", "text": "We should cooperate with engineers and other specialists to develop innovative solutions for transport, housing, and public facilities."}, {"name": "Kaja Sadowska", "text": "Architects modernise the construction industry through BIM and multidisciplinary clash detection - thanks to this cost of construction errors…"}, {"name": "Weronika Werner", "text": "Stay up to date with new materials — they can be cheaper, better, and easier to produce and work with."}]}, {"id": 10, "num": "10", "title": "Reduced inequalities", "themes": [{"label": "Affordable access", "n": 16}, {"label": "Inclusive buildings", "n": 14}, {"label": "Universal design", "n": 12}, {"label": "Sensory access", "n": 2}], "quotes": [{"name": "Weronika Werner", "text": "Instead of designing things for the elites and excluding poorer people, there should be accessible developments for everybody."}, {"name": "Stefania", "text": "We should help create a built environment that is accessible and welcoming to people regardless of their age, physical abilities, income, or…"}, {"name": "Stefania", "text": "Plan spaces with landmark-based wayfinding, high-contrast tactile surfaces and glare-free lighting for low vision."}]}, {"id": 11, "num": "11", "title": "Sustainable cities", "themes": [{"label": "Urban housing", "n": 14}, {"label": "Walkable cities", "n": 8}, {"label": "Public transport", "n": 6}, {"label": "Green & heritage", "n": 4}, {"label": "Reuse city fabric", "n": 2}], "quotes": [{"name": "Aleksandra Drobińska", "text": "Designing more 15-minute cities, so all the necessary functions are in the close neighbourhood witch could create safe spaces for children to…"}, {"name": "Maria Ławrenow", "text": "Provide housing for mixed income neighborhood with a variety of homes."}, {"name": "Giuliana Severina", "text": "Focus on un-building: turn abandoned malls, factories and empty offices into housing instead of eating new green land."}]}, {"id": 12, "num": "12", "title": "Responsible consumption", "themes": [{"label": "Design from waste", "n": 14}, {"label": "Circular economy", "n": 12}, {"label": "Reuse buildings", "n": 12}, {"label": "Less virgin material", "n": 3}], "quotes": [{"name": "Benila Bardhuku", "text": "Sometimes the most responsible architectural decision is not to demolish but to give an existing building another life.Reusing existing…"}, {"name": "Maja Kopacz", "text": "Since the richest half of the population drives 80% of global consumption, architects in developed markets must shift from building new to…"}, {"name": "Zosia", "text": "Avoid designing commercial spaces that are specially created to make people spend more and buy more stuff."}]}, {"id": 13, "num": "13", "title": "Climate action", "themes": [{"label": "Materials & envelope", "n": 16}, {"label": "Low-carbon design", "n": 12}, {"label": "Climate shelters", "n": 11}, {"label": "Resilient design", "n": 8}], "quotes": [{"name": "Julia Uściłko", "text": "design energy-efficient, low-carbon buildings; use passive heating strategies."}, {"name": "Giada Panetta", "text": "Architects can help fight climate change by reducing the carbon footprint of buildings, improving energy efficiency and using low-carbon…"}, {"name": "Aleksandra Drobińska", "text": "Use recuperation for heating and cooling — recovering energy the building would otherwise waste."}]}, {"id": 14, "num": "14", "title": "Life below water", "themes": [{"label": "Waterfront design", "n": 17}, {"label": "Stop runoff", "n": 15}, {"label": "Cleaner materials", "n": 15}, {"label": "Stormwater control", "n": 9}], "quotes": [{"name": "Maria Ławrenow", "text": "Natural waterfronts with plants instead of concrete which filter water and create habitats for aquatic life."}, {"name": "Maja Kopacz", "text": "Most marine pollution starts on land, so we can protect aquatic ecosystems by designing stormwater filtration systems (such as rain gardens and…"}, {"name": "Weronika Werner", "text": "Be conscious of where bridges, tunnels and similar works are built so flora and fauna in the water around them are not destroyed."}]}, {"id": 15, "num": "15", "title": "Life on land", "themes": [{"label": "Native biodiversity", "n": 17}, {"label": "Urban forests", "n": 15}, {"label": "Green roofs", "n": 6}, {"label": "Limit land take", "n": 6}, {"label": "Replace lawns", "n": 2}], "quotes": [{"name": "Amelia Łysakowska", "text": "Preserve existing trees and natural habitats around the building, create safe space for wildlife."}, {"name": "Maria Ławrenow", "text": "Green corridors connecting parks with forest combined with building to let animals move freely."}, {"name": "Giuliana Severina", "text": "Replace manicured English-style lawns with native, wild-growing plants that need no pesticides."}]}, {"id": 16, "num": "16", "title": "Peace & justice", "themes": [{"label": "Public meeting space", "n": 18}, {"label": "Inclusive space", "n": 14}, {"label": "Safe civic space", "n": 12}, {"label": "Participatory design", "n": 6}], "quotes": [{"name": "Miłosz Gochowski", "text": "Make architecture that does not perpetuate inequalities, more egalitarian public space."}, {"name": "Weronika", "text": "Creating welcoming design - well-lit, more open and visible public spaces (to reduce amount of the crime or gated communities)."}, {"name": "Weronika Werner", "text": "Design with constant ‘eyes on the street’ — windows turned toward places where people stay."}]}, {"id": 17, "num": "17", "title": "Partnerships", "themes": [{"label": "Community bridge", "n": 14}, {"label": "Collaboration", "n": 12}, {"label": "Knowledge sharing", "n": 9}, {"label": "Funded delivery", "n": 9}], "quotes": [{"name": "Amelia Łysakowska", "text": "create spaces for cooperation, integration and spaces where local communities can participate and collaborate."}, {"name": "Adela Trepca", "text": "Involving local communities in the design process also ensures that projects respond to their needs and priorities."}, {"name": "Zuzanna Zawada", "text": "Collaborate across disciplines and share open-source sustainable building solutions with communities and policymakers."}]}];
+
+    var i = 0;
+    var mapEl = document.getElementById("map");
+    var jump = document.getElementById("jump");
+
+    // Official UN SDG brand colours sampled from each goal icon
+    var goalColors = {
+      1: "#E5233D",
+      2: "#DDA73A",
+      3: "#4CA146",
+      4: "#C7212F",
+      5: "#EF402D",
+      6: "#27BFE6",
+      7: "#FBC412",
+      8: "#A31C44",
+      9: "#F26A2E",
+      10: "#E01483",
+      11: "#F89D2A",
+      12: "#BF8D2C",
+      13: "#407F46",
+      14: "#1F97D4",
+      15: "#59BA47",
+      16: "#136A9F",
+      17: "#14496B"
+    };
+
+    function hexToRgb(hex) {
+      var h = hex.replace("#", "");
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16)
+      };
+    }
+
+    function tint(hex, amount) {
+      var c = hexToRgb(hex);
+      var r = Math.round(c.r + (255 - c.r) * amount);
+      var g = Math.round(c.g + (255 - c.g) * amount);
+      var b = Math.round(c.b + (255 - c.b) * amount);
+      return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    function shade(hex, amount) {
+      var c = hexToRgb(hex);
+      var r = Math.round(c.r * (1 - amount));
+      var g = Math.round(c.g * (1 - amount));
+      var b = Math.round(c.b * (1 - amount));
+      return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    goals.forEach(function (g, idx) {
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = "SDG " + g.num;
+      jump.appendChild(opt);
+    });
+
+    function radiusFor(n, minN, maxN, minR, maxR) {
+      // Slight size lift for higher counts within this goal (not aggressive)
+      if (maxN <= minN) return (minR + maxR) / 2;
+      var t = Math.sqrt((n - minN) / (maxN - minN));
+      return minR + t * (maxR - minR);
+    }
+
+    var measureCtx = null;
+    function measureWidth(text, fontSize) {
+      if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+      measureCtx.font = "700 " + fontSize + "px Helvetica, Helvetica Neue, Arial, sans-serif";
+      return measureCtx.measureText(text).width;
+    }
+
+    function wrapToWidth(text, fontSize, maxW) {
+      var words = text.split(/\s+/).filter(Boolean);
+      var lines = [];
+      var cur = "";
+      words.forEach(function (w) {
+        var trial = cur ? cur + " " + w : w;
+        if (measureWidth(trial, fontSize) <= maxW) {
+          cur = trial;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function fitCircleText(label, r) {
+      var maxW = r * 1.15;
+      var maxH = r * 1.1;
+      for (var fontSize = Math.min(15, r * 0.22); fontSize >= 7; fontSize -= 0.5) {
+        var countSize = Math.max(9, Math.min(fontSize * 1.15, r * 0.26));
+        var lines = wrapToWidth(label, fontSize, maxW);
+        if (lines.length > 3) continue;
+        var tooWide = lines.some(function (ln) { return measureWidth(ln, fontSize) > maxW; });
+        if (tooWide) continue;
+        // Reject if any single word cannot fit at this size
+        var wordsOk = label.split(/\s+/).every(function (w) {
+          return measureWidth(w, fontSize) <= maxW;
+        });
+        if (!wordsOk) continue;
+        var lineH = fontSize * 1.12;
+        var gap = Math.max(2, fontSize * 0.18);
+        var totalH = lines.length * lineH + gap + countSize;
+        if (totalH <= maxH) {
+          return { lines: lines, fontSize: fontSize, countSize: countSize, lineH: lineH, gap: gap, totalH: totalH };
+        }
+      }
+      return {
+        lines: wrapToWidth(label, 7, maxW).slice(0, 3),
+        fontSize: 7,
+        countSize: 9,
+        lineH: 8,
+        gap: 2,
+        totalH: Math.min(maxH, 7 * 1.12 * 3 + 12)
+      };
+    }
+
+    function placeCircleLabel(svg, ns, x, y, r, label, count, countColor) {
+      var fit = fitCircleText(label, r);
+      var blockTop = y - fit.totalH / 2;
+      var labelBase = blockTop + fit.fontSize * 0.85;
+      fit.lines.forEach(function (ln, li) {
+        var text = document.createElementNS(ns, "text");
+        text.setAttribute("class", "theme-label");
+        text.setAttribute("x", String(x));
+        text.setAttribute("y", String(labelBase + li * fit.lineH));
+        text.setAttribute("font-size", String(fit.fontSize));
+        text.setAttribute("font-family", "Helvetica, Helvetica Neue, Arial, sans-serif");
+        text.setAttribute("font-weight", "700");
+        text.setAttribute("text-anchor", "middle");
+        text.textContent = ln;
+        svg.appendChild(text);
+      });
+      var countEl = document.createElementNS(ns, "text");
+      countEl.setAttribute("class", "theme-count");
+      countEl.setAttribute("x", String(x));
+      countEl.setAttribute("y", String(labelBase + (fit.lines.length - 1) * fit.lineH + fit.gap + fit.countSize * 0.9));
+      countEl.setAttribute("font-size", String(fit.countSize));
+      countEl.setAttribute("font-family", "Helvetica, Helvetica Neue, Arial, sans-serif");
+      countEl.setAttribute("font-weight", "700");
+      countEl.setAttribute("text-anchor", "middle");
+      countEl.setAttribute("fill", countColor);
+      countEl.textContent = String(count);
+      svg.appendChild(countEl);
+    }
+
+    function layoutRing(width, height, themeCount) {
+      var cx = width / 2;
+      var cy = height / 2;
+      var pad = Math.min(width, height) * 0.04;
+      var hubSize = Math.min(width, height) * 0.2;
+      var hubHalf = hubSize / 2;
+      var maxReach = Math.min(cx, cy, width - cx, height - cy) - pad;
+      var gap = Math.min(width, height) * 0.025;
+
+      // Start with a comfortable circle size, then shrink until everything fits on slide
+      var maxR = Math.min(width, height) * 0.11;
+      var minR = maxR * 0.82; // slight difference only
+      var orbit = (hubHalf + maxReach) / 2;
+
+      for (var guard = 0; guard < 24; guard++) {
+        var orbitFloor = hubHalf + maxR + gap;
+        var orbitCeil = maxReach - maxR;
+        if (orbitCeil < orbitFloor) {
+          maxR = Math.max(18, (maxReach - hubHalf - gap) / 2);
+          minR = maxR * 0.82;
+          continue;
+        }
+        orbit = (orbitFloor + orbitCeil) / 2;
+        var neighbor = 2 * orbit * Math.sin(Math.PI / Math.max(themeCount, 2));
+        if (neighbor >= 2 * maxR + gap * 0.5) break;
+        maxR = Math.max(18, (neighbor - gap * 0.5) / 2);
+        minR = maxR * 0.82;
+      }
+
+      return { cx: cx, cy: cy, hubSize: hubSize, hubHalf: hubHalf, orbit: orbit, minR: minR, maxR: maxR };
+    }
+
+    function buildSvg(goal, width, height) {
+      var themes = goal.themes.slice().sort(function (a, b) { return b.n - a.n; });
+      var counts = themes.map(function (t) { return t.n; });
+      var minN = Math.min.apply(null, counts);
+      var maxN = Math.max.apply(null, counts);
+      var L = layoutRing(width, height, themes.length);
+      var ns = "http://www.w3.org/2000/svg";
+      var xlink = "http://www.w3.org/1999/xlink";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      svg.setAttribute("role", "presentation");
+
+      var color = goalColors[goal.id] || "#1f4b63";
+      var fill = tint(color, 0.82);
+      var stroke = color;
+      var countColor = (goal.id === 7 || goal.id === 2 || goal.id === 11 || goal.id === 12)
+        ? shade(color, 0.35)
+        : shade(color, 0.12);
+
+      themes.forEach(function (t, idx) {
+        var angle = -Math.PI / 2 + (idx / themes.length) * Math.PI * 2;
+        var r = radiusFor(t.n, minN, maxN, L.minR, L.maxR);
+        var dx = Math.cos(angle);
+        var dy = Math.sin(angle);
+        var x = L.cx + dx * L.orbit;
+        var y = L.cy + dy * L.orbit;
+
+        // Keep whole circle on the slide
+        x = Math.max(r + 4, Math.min(width - r - 4, x));
+        y = Math.max(r + 4, Math.min(height - r - 4, y));
+
+        var tx = Math.abs(dx) < 1e-6 ? Infinity : L.hubHalf / Math.abs(dx);
+        var ty = Math.abs(dy) < 1e-6 ? Infinity : L.hubHalf / Math.abs(dy);
+        var edge = Math.min(tx, ty);
+
+        var line = document.createElementNS(ns, "line");
+        line.setAttribute("class", "spoke");
+        line.setAttribute("x1", String(L.cx + dx * edge));
+        line.setAttribute("y1", String(L.cy + dy * edge));
+        line.setAttribute("x2", String(x));
+        line.setAttribute("y2", String(y));
+        line.setAttribute("stroke", tint(color, 0.35));
+        svg.appendChild(line);
+
+        var c = document.createElementNS(ns, "circle");
+        c.setAttribute("class", "theme-circle");
+        c.setAttribute("cx", String(x));
+        c.setAttribute("cy", String(y));
+        c.setAttribute("r", String(r));
+        c.setAttribute("fill", fill);
+        c.setAttribute("stroke", stroke);
+        svg.appendChild(c);
+
+        placeCircleLabel(svg, ns, x, y, r, t.label, t.n, countColor);
+      });
+
+      var logoHref = "./logos/sdg-" + goal.num + ".jpg";
+      var img = document.createElementNS(ns, "image");
+      img.setAttribute("class", "hub-logo");
+      img.setAttribute("href", logoHref);
+      img.setAttributeNS(xlink, "href", logoHref);
+      img.setAttribute("x", String(L.cx - L.hubHalf));
+      img.setAttribute("y", String(L.cy - L.hubHalf));
+      img.setAttribute("width", String(L.hubSize));
+      img.setAttribute("height", String(L.hubSize));
+      img.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      img.setAttribute("aria-label", "Official UN logo for Goal " + goal.num + " " + goal.title);
+      svg.appendChild(img);
+
+      return svg;
+    }
+
+
+    function renderQuotes(goal) {
+      var host = document.getElementById("quotes");
+      if (!host) return;
+      host.replaceChildren();
+      (goal.quotes || []).forEach(function (q) {
+        var art = document.createElement("article");
+        art.className = "quote";
+        var p = document.createElement("p");
+        p.textContent = "“" + q.text.replace(/^["“]|["”]$/g, "") + "”";
+        art.appendChild(p);
+        host.appendChild(art);
+      });
+    }
+
+    function syncLegend(goalId) {
+      var color = goalColors[goalId] || "#1f4b63";
+      var fill = tint(color, 0.82);
+      ["leg-s", "leg-m", "leg-l"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.style.background = fill;
+        el.style.borderColor = color;
+      });
+    }
+
+    function renderScreen() {
+      var goal = goals[i];
+      document.getElementById("title").textContent = "Goal " + goal.num + " · " + goal.title;
+      document.getElementById("meta-n").textContent = String(Math.max.apply(null, goal.themes.map(function (t) { return t.n; })));
+      document.getElementById("meta-themes").textContent = goal.themes.length + " recurring themes";
+      document.getElementById("foot-left").textContent = "Goal " + goal.num + " / 17 · mind map";
+      document.getElementById("kicker").textContent = "Mind map · recurring answers from " + N + " responses";
+      jump.value = String(i);
+      syncLegend(goal.id);
+      renderQuotes(goal);
+
+      var rect = mapEl.getBoundingClientRect();
+      var w = Math.max(640, Math.round(rect.width) || 1000);
+      var h = Math.max(360, Math.round(rect.height) || 560);
+      mapEl.replaceChildren();
+      mapEl.appendChild(buildSvg(goal, w, h));
+      mapEl.setAttribute("aria-label", "Mind map for Goal " + goal.num + " " + goal.title);
+    }
+
+    function show(n) {
+      i = (n + goals.length) % goals.length;
+      renderScreen();
+    }
+
+    function buildPrintBoards() {
+      var host = document.getElementById("print-boards");
+      host.replaceChildren();
+      goals.forEach(function (goal, idx) {
+        var wrap = document.createElement("div");
+        wrap.className = "board-wrap";
+        var quoteHtml = (goal.quotes || []).map(function (q) {
+          var t = q.text.replace(/^["“]|["”]$/g, "");
+          return '<article class="quote"><p>“' + t + '”</p></article>';
+        }).join("");
+        wrap.innerHTML =
+          '<section class="board">' +
+          '<header class="board-head"><div><p class="kicker">Mind map · recurring answers</p>' +
+          '<h1>Goal ' + goal.num + ' · ' + goal.title + '</h1></div>' +
+          '<div class="board-meta"><div><b>' + Math.max.apply(null, goal.themes.map(function (t) { return t.n; })) + '</b> peak mentions / 29</div>' +
+          '<div>Slightly bigger = more mentions</div><div>' + goal.themes.length + ' themes</div></div></header>' +
+          '<div class="board-body"><div class="map-area"></div>' +
+          '<aside class="quotes-panel"><h2>Selected quotes</h2>' + quoteHtml + '</aside></div>' +
+          '<footer class="board-foot"><span>Goal ' + goal.num + ' / 17 · mind map</span>' +
+          '<span class="legend"><span>n / 29 people</span></span></footer></section>';
+        host.appendChild(wrap);
+        var area = wrap.querySelector(".map-area");
+        area.appendChild(buildSvg(goal, 760, 520));
+      });
+    }
+
+    document.getElementById("prev").addEventListener("click", function () { show(i - 1); });
+    document.getElementById("next").addEventListener("click", function () { show(i + 1); });
+    jump.addEventListener("change", function () { show(Number(jump.value)); });
+    document.getElementById("print").addEventListener("click", function () {
+      buildPrintBoards();
+      window.print();
+    });
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault(); show(i + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault(); show(i - 1);
+      } else if (e.key === "Home") { show(0); }
+      else if (e.key === "End") { show(goals.length - 1); }
+    });
+    window.addEventListener("resize", function () { renderScreen(); });
+
+    buildPrintBoards();
+    show(0);
+  })();
+  </script>
+</body>
+</html>

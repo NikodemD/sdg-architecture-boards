@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDG × Architecture — Presentation Boards</title>
+  <style>
+    :root {
+      --ink: #14181c;
+      --ink-soft: #3a4450;
+      --mute: #6a7380;
+      --line: #d7dbe0;
+      --paper: #f4f2ec;
+      --board: #fbfaf7;
+      --field: #eceae3;
+      --accent: #1f4b63;
+      --accent-2: #2f6b4f;
+      --warm: #8a5a32;
+      --rail: #c9ced4;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: #2a3038;
+      overflow: hidden;
+    }
+
+    .chrome {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1rem;
+      background: rgba(20, 24, 28, 0.92);
+      color: #e8eaed;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.85rem;
+    }
+    .chrome strong { font-weight: 600; letter-spacing: 0.02em; }
+    .chrome-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .chrome button, .chrome a {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: transparent;
+      color: inherit;
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .chrome button:hover, .chrome a:hover { background: rgba(255,255,255,0.08); }
+    .chrome .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .dots { display: flex; gap: 0.35rem; }
+    .dots button {
+      width: 0.55rem;
+      height: 0.55rem;
+      padding: 0;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255,255,255,0.25);
+    }
+    .dots button[aria-current="true"] { background: #fff; }
+
+    .stage {
+      height: 100%;
+      padding: 3.4rem 1rem 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .board-wrap {
+      width: min(96vw, 1280px);
+      aspect-ratio: 16 / 10;
+      max-height: calc(100vh - 4.4rem);
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      background: var(--board);
+      color: var(--ink);
+      border: 1px solid #9aa3ad;
+      display: none;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(1rem, 2.2vw, 2rem);
+      overflow: hidden;
+      position: relative;
+    }
+    .board.active { display: grid; }
+
+    .board-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: end;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 0.9rem;
+    }
+    .kicker {
+      font-size: clamp(0.65rem, 1vw, 0.78rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin: 0 0 0.25rem;
+      font-weight: 600;
+    }
+    .board h1 {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+      line-height: 1.05;
+      margin: 0;
+      max-width: 18ch;
+    }
+    .board-meta {
+      text-align: right;
+      font-size: clamp(0.7rem, 1.05vw, 0.85rem);
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+    .board-meta b { color: var(--ink); font-weight: 600; }
+
+    .board-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.75rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.72rem;
+      color: var(--mute);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .body { min-height: 0; }
+
+    /* Board 1 */
+    .cover {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: clamp(0.8rem, 2vw, 1.6rem);
+      height: 100%;
+      min-height: 0;
+    }
+    .thesis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      background: var(--field);
+      padding: clamp(0.9rem, 2vw, 1.4rem);
+      border-left: 4px solid var(--accent);
+    }
+    .thesis p {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(1.15rem, 2.3vw, 1.85rem);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .thesis .attrib {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      color: var(--mute);
+      margin-top: 1rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.6rem;
+      min-height: 0;
+    }
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 0.75rem 0.9rem;
+      display: grid;
+      align-content: center;
+      gap: 0.15rem;
+    }
+    .stat .n {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1;
+      color: var(--accent);
+    }
+    .stat .l {
+      font-size: clamp(0.72rem, 1.1vw, 0.88rem);
+      color: var(--ink-soft);
+    }
+
+    /* Board 2 */
+    .clusters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      height: 100%;
+      min-height: 0;
+    }
+    .cluster {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 0;
+    }
+    .cluster-h {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #fff;
+    }
+    .cluster:nth-child(1) .cluster-h { background: var(--accent); }
+    .cluster:nth-child(2) .cluster-h { background: #26627a; }
+    .cluster:nth-child(3) .cluster-h { background: var(--accent-2); }
+    .cluster:nth-child(4) .cluster-h { background: var(--warm); }
+    .cluster ul {
+      list-style: none;
+      margin: 0;
+      padding: 0.45rem 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      overflow: auto;
+    }
+    .cluster li {
+      background: var(--board);
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.45rem;
+    }
+    .cluster .t {
+      display: block;
+      font-size: clamp(0.72rem, 1.05vw, 0.88rem);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .cluster .sdgs {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.68rem;
+      color: var(--mute);
+    }
+
+    /* Board 3 */
+    .rank-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr;
+      gap: 1rem;
+      height: 100%;
+      min-height: 0;
+    }
+    .bars {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.28rem;
+      min-height: 0;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(8.5rem, 32%) 1fr 2.2rem;
+      gap: 0.45rem;
+      align-items: center;
+      font-size: clamp(0.68rem, 1vw, 0.82rem);
+    }
+    .bar-track {
+      height: 0.72rem;
+      background: var(--field);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+    .bar-row:nth-child(n+7) .bar-fill { background: #3d6f86; }
+    .bar-row:nth-child(n+12) .bar-fill { background: #6f8796; }
+    .bar-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .side-note {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 0.7rem;
+      min-height: 0;
+    }
+    .side-note .panel {
+      border: 1px solid var(--line);
+      background: var(--field);
+      padding: 0.8rem;
+    }
+    .side-note h2 {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.2rem;
+      margin: 0 0 0.45rem;
+      font-weight: 400;
+    }
+    .side-note p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+    .goal-strip {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 0.3rem;
+    }
+    .goal-strip span {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      background: var(--board);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Board 4 */
+    .insights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.7rem;
+      height: 100%;
+      min-height: 0;
+    }
+    .insight {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+    .insight .num {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mute);
+      font-weight: 700;
+    }
+    .insight h2 {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+      margin: 0.35rem 0 0.5rem;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .insight p {
+      margin: 0;
+      font-size: clamp(0.72rem, 1.05vw, 0.86rem);
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+    .insight blockquote {
+      margin: 0.6rem 0 0;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-style: italic;
+      font-size: clamp(0.78rem, 1.15vw, 0.95rem);
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 0.55rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.45);
+      font-size: 0.72rem;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .stage { height: auto; padding: 3.6rem 0.6rem 2rem; }
+      .board-wrap {
+        width: 100%;
+        aspect-ratio: auto;
+        max-height: none;
+      }
+      .board {
+        height: auto;
+        min-height: 70vh;
+      }
+      .cover, .clusters, .rank-layout, .insights {
+        grid-template-columns: 1fr;
+      }
+      .clusters { grid-template-columns: 1fr 1fr; }
+      .board h1 { max-width: none; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { background: #fff; overflow: visible; }
+      .chrome, .hint { display: none !important; }
+      .stage { padding: 0; height: auto; }
+      .board-wrap {
+        width: 100%;
+        max-height: none;
+        aspect-ratio: auto;
+        break-after: page;
+        page-break-after: always;
+      }
+      .board {
+        display: grid !important;
+        border-color: #bbb;
+        height: 180mm;
+        width: 277mm;
+        margin: 0 auto;
+      }
+      .board[hidden] {
+        display: grid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div><strong>SDG × Architecture</strong> — presentation boards</div>
+    <div class="chrome-actions">
+      <a href="./mindmap.html" style="appearance:none;border:1px solid rgba(255,255,255,0.18);background:transparent;color:inherit;border-radius:6px;padding:0.35rem 0.7rem;font:inherit;text-decoration:none">Per-goal mind maps</a>
+      <div class="dots" role="tablist" aria-label="Boards">
+        <button type="button" data-go="0" aria-label="Board 1" aria-current="true"></button>
+        <button type="button" data-go="1" aria-label="Board 2"></button>
+        <button type="button" data-go="2" aria-label="Board 3"></button>
+        <button type="button" data-go="3" aria-label="Board 4"></button>
+      </div>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="next" class="primary">Next</button>
+      <button type="button" id="print">Print / PDF</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="board-wrap">
+      <!-- BOARD 01 -->
+      <section class="board active" data-board="0" aria-label="Board 1">
+        <header class="board-head">
+          <div>
+            <p class="kicker">Exercise 01 · Synthesis</p>
+            <h1>How architects can refer to the 17 SDGs</h1>
+          </div>
+          <div class="board-meta">
+            <div><b>29</b> responses · <b>17</b> goals</div>
+            <div>Instalacje budowlane dla architektów</div>
+            <div>Nov–Dec 2026</div>
+          </div>
+        </header>
+        <div class="body cover">
+          <div class="thesis">
+            <p>“Every architectural decision has social, environmental and economic consequences.”</p>
+            <div class="attrib">Recurring class position — design as a translator of the SDGs into space, not a checklist sticker.</div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="n">29</div>
+              <div class="l">Student answers mapped across all 17 goals</div>
+            </div>
+            <div class="stat">
+              <div class="n">4</div>
+              <div class="l">Topic clusters: equity, resources, nature, process</div>
+            </div>
+            <div class="stat">
+              <div class="n">1</div>
+              <div class="l">Shared caveat: impact is real, but often indirect</div>
+            </div>
+          </div>
+        </div>
+        <footer class="board-foot">
+          <span>Board 01 / 04 · Framing</span>
+          <span>UN Sustainable Development Goals × Architecture</span>
+        </footer>
+      </section>
+
+      <!-- BOARD 02 -->
+      <section class="board" data-board="1" aria-label="Board 2">
+        <header class="board-head">
+          <div>
+            <p class="kicker">Results map</p>
+            <h1>Four clusters of design levers</h1>
+          </div>
+          <div class="board-meta">
+            <div>Topics distilled from open answers</div>
+            <div>Each lever links to multiple SDGs</div>
+          </div>
+        </header>
+        <div class="body clusters">
+          <article class="cluster">
+            <div class="cluster-h">Equity &amp; space</div>
+            <ul>
+              <li><span class="t">Affordable housing</span><span class="sdgs">SDG 1 · 10 · 11</span></li>
+              <li><span class="t">Inclusive / universal design</span><span class="sdgs">SDG 4 · 10 · 16</span></li>
+              <li><span class="t">Safe public realm</span><span class="sdgs">SDG 5 · 11 · 16</span></li>
+              <li><span class="t">Learning environments</span><span class="sdgs">SDG 4</span></li>
+              <li><span class="t">Healthful interiors</span><span class="sdgs">SDG 3 · 7</span></li>
+              <li><span class="t">Compact walkable cities</span><span class="sdgs">SDG 11 · 3</span></li>
+            </ul>
+          </article>
+          <article class="cluster">
+            <div class="cluster-h">Resources</div>
+            <ul>
+              <li><span class="t">Water reuse &amp; harvesting</span><span class="sdgs">SDG 6 · 12 · 14</span></li>
+              <li><span class="t">Passive energy first</span><span class="sdgs">SDG 7 · 13</span></li>
+              <li><span class="t">Circular materials</span><span class="sdgs">SDG 9 · 12</span></li>
+              <li><span class="t">Adaptive reuse / un-building</span><span class="sdgs">SDG 11 · 12 · 15</span></li>
+            </ul>
+          </article>
+          <article class="cluster">
+            <div class="cluster-h">Nature &amp; climate</div>
+            <ul>
+              <li><span class="t">Urban food space</span><span class="sdgs">SDG 2 · 11</span></li>
+              <li><span class="t">Biodiversity on site</span><span class="sdgs">SDG 15 · 11</span></li>
+              <li><span class="t">Climate resilience / shelters</span><span class="sdgs">SDG 13 · 3 · 7</span></li>
+              <li><span class="t">Protecting waterways</span><span class="sdgs">SDG 14 · 6</span></li>
+            </ul>
+          </article>
+          <article class="cluster">
+            <div class="cluster-h">Process</div>
+            <ul>
+              <li><span class="t">Local materials &amp; work</span><span class="sdgs">SDG 8 · 1 · 12</span></li>
+              <li><span class="t">Tech &amp; innovation</span><span class="sdgs">SDG 9 · 12</span></li>
+              <li><span class="t">Participatory design</span><span class="sdgs">SDG 16 · 11</span></li>
+              <li><span class="t">Cross-sector partners</span><span class="sdgs">SDG 17</span></li>
+            </ul>
+          </article>
+        </div>
+        <footer class="board-foot">
+          <span>Board 02 / 04 · Topic map</span>
+          <span>One building decision can serve several goals</span>
+        </footer>
+      </section>
+
+      <!-- BOARD 03 -->
+      <section class="board" data-board="2" aria-label="Board 3">
+        <header class="board-head">
+          <div>
+            <p class="kicker">Frequency across respondents</p>
+            <h1>What the class returned to most</h1>
+          </div>
+          <div class="board-meta">
+            <div>Count = people mentioning theme</div>
+            <div>Derived from answer text patterns</div>
+          </div>
+        </header>
+        <div class="body rank-layout">
+          <div class="bars" aria-label="Theme frequency">
+            <div class="bar-row"><span>Inclusive design</span><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div><span class="bar-n">25</span></div>
+            <div class="bar-row"><span>Affordable housing</span><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><span class="bar-n">24</span></div>
+            <div class="bar-row"><span>Education spaces</span><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><span class="bar-n">24</span></div>
+            <div class="bar-row"><span>Circular / waste</span><div class="bar-track"><div class="bar-fill" style="width:76%"></div></div><span class="bar-n">22</span></div>
+            <div class="bar-row"><span>Adaptive reuse</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-n">21</span></div>
+            <div class="bar-row"><span>Passive energy</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-n">21</span></div>
+            <div class="bar-row"><span>Safe public space</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-n">21</span></div>
+            <div class="bar-row"><span>Biodiversity</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-n">21</span></div>
+            <div class="bar-row"><span>Climate resilience</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-n">21</span></div>
+            <div class="bar-row"><span>Water reuse</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><span class="bar-n">18</span></div>
+            <div class="bar-row"><span>Walkable cities</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><span class="bar-n">18</span></div>
+            <div class="bar-row"><span>Coastal / runoff</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><span class="bar-n">18</span></div>
+            <div class="bar-row"><span>Healthful interiors</span><div class="bar-track"><div class="bar-fill" style="width:59%"></div></div><span class="bar-n">17</span></div>
+            <div class="bar-row"><span>Participation</span><div class="bar-track"><div class="bar-fill" style="width:59%"></div></div><span class="bar-n">17</span></div>
+            <div class="bar-row"><span>Partnerships</span><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div><span class="bar-n">16</span></div>
+          </div>
+          <aside class="side-note">
+            <div class="panel">
+              <h2>Strongest levers</h2>
+              <p>Inclusion, housing quality, circular reuse, and passive climate design dominate. Innovation tech appears less often than material and spatial common sense.</p>
+            </div>
+            <div class="panel" style="display:flex;flex-direction:column;justify-content:center;gap:0.55rem;">
+              <h2>All 17 goals addressed</h2>
+              <div class="goal-strip" aria-hidden="true">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+                <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+                <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span>
+              </div>
+              <p>Coverage is broad; depth concentrates on cities, materials, energy, and equity.</p>
+            </div>
+          </aside>
+        </div>
+        <footer class="board-foot">
+          <span>Board 03 / 04 · Ranking</span>
+          <span>n = 29 · theme mentions / person</span>
+        </footer>
+      </section>
+
+      <!-- BOARD 04 -->
+      <section class="board" data-board="3" aria-label="Board 4">
+        <header class="board-head">
+          <div>
+            <p class="kicker">Cross-cutting findings</p>
+            <h1>What the comments add</h1>
+          </div>
+          <div class="board-meta">
+            <div>Beyond per-goal tactics</div>
+            <div>Role, limits, and responsibility</div>
+          </div>
+        </header>
+        <div class="body insights">
+          <article class="insight">
+            <div>
+              <div class="num">01 · Interconnection</div>
+              <h2>Goals move together</h2>
+              <p>Respondents treat the SDGs as a web: one good spatial decision — reuse, water loop, safe street — can serve several goals at once.</p>
+            </div>
+            <blockquote>“The goals are connected, so one good decision can help many goals.”</blockquote>
+          </article>
+          <article class="insight">
+            <div>
+              <div class="num">02 · Agency</div>
+              <h2>Influence, not omnipotence</h2>
+              <p>Poverty, finance, and policy sit outside the drawing board. Architects still lower living costs, refuse wasteful buildings, and shape what gets built.</p>
+            </div>
+            <blockquote>“We have a huge responsibility not to make them worse by refusing to design wasteful, disposable buildings.”</blockquote>
+          </article>
+          <article class="insight">
+            <div>
+              <div class="num">03 · The hard part</div>
+              <h2>Convincing, not inventing</h2>
+              <p>Many ecological solutions already exist. The difficulty is persuading clients and the public that long-term value beats short-term profit.</p>
+            </div>
+            <blockquote>“Our greatest challenge is not technical… most ecological solutions already exist.”</blockquote>
+          </article>
+          <article class="insight">
+            <div>
+              <div class="num">04 · Practice stance</div>
+              <h2>Design as translation</h2>
+              <p>Use the 17 goals to clarify where architecture matters (energy, materials, urban form, inclusion) versus where broader policy must lead.</p>
+            </div>
+            <blockquote>“Translate the 17 SDGs into living spaces… using design as a tool to balance environment, inclusion, and well-being.”</blockquote>
+          </article>
+        </div>
+        <footer class="board-foot">
+          <span>Board 04 / 04 · Insights</span>
+          <span>Source: class CSV responses</span>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <div class="hint">Arrow keys · Space · click dots · Print for PDF</div>
+
+  <script>
+    (function () {
+      var boards = Array.prototype.slice.call(document.querySelectorAll(".board"));
+      var dots = Array.prototype.slice.call(document.querySelectorAll(".dots button"));
+      var i = 0;
+
+      function show(n) {
+        i = (n + boards.length) % boards.length;
+        boards.forEach(function (b, idx) {
+          b.classList.toggle("active", idx === i);
+          b.hidden = idx !== i;
+        });
+        dots.forEach(function (d, idx) {
+          if (idx === i) d.setAttribute("aria-current", "true");
+          else d.removeAttribute("aria-current");
+        });
+      }
+
+      document.getElementById("prev").addEventListener("click", function () { show(i - 1); });
+      document.getElementById("next").addEventListener("click", function () { show(i + 1); });
+      document.getElementById("print").addEventListener("click", function () { window.print(); });
+      dots.forEach(function (d) {
+        d.addEventListener("click", function () {
+          show(Number(d.getAttribute("data-go")));
+        });
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          show(i + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          show(i - 1);
+        } else if (e.key === "Home") {
+          show(0);
+        } else if (e.key === "End") {
+          show(boards.length - 1);
+        }
+      });
+
+      show(0);
+    })();
+  </script>
+</body>
+</html>
