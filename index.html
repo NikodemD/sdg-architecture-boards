@@ -378,6 +378,42 @@
       line-height: 1.3;
     }
 
+    /* Board 5 — friction quotes */
+    .friction {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 0.55rem;
+      height: 100%;
+      min-height: 0;
+    }
+    .friction figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      gap: 0.35rem;
+    }
+    .friction .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--warm);
+    }
+    .friction blockquote {
+      margin: 0;
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-style: italic;
+      font-size: clamp(0.68rem, 1.05vw, 0.86rem);
+      line-height: 1.28;
+      color: var(--ink);
+    }
+
     .hint {
       position: fixed;
       bottom: 0.55rem;
@@ -400,9 +436,10 @@
         height: auto;
         min-height: 70vh;
       }
-      .cover, .clusters, .rank-layout, .insights {
+      .cover, .clusters, .rank-layout, .insights, .friction {
         grid-template-columns: 1fr;
       }
+      .friction { grid-template-rows: none; }
       .clusters { grid-template-columns: 1fr 1fr; }
       .board h1 { max-width: none; }
     }
@@ -442,6 +479,7 @@
         <button type="button" data-go="1" aria-label="Board 2"></button>
         <button type="button" data-go="2" aria-label="Board 3"></button>
         <button type="button" data-go="3" aria-label="Board 4"></button>
+        <button type="button" data-go="4" aria-label="Board 5"></button>
       </div>
       <button type="button" id="prev">Prev</button>
       <button type="button" id="next" class="primary">Next</button>
@@ -485,7 +523,7 @@
           </div>
         </div>
         <footer class="board-foot">
-          <span>Board 01 / 04 · Framing</span>
+          <span>Board 01 / 05 · Framing</span>
           <span>UN Sustainable Development Goals × Architecture</span>
         </footer>
       </section>
@@ -543,7 +581,7 @@
           </article>
         </div>
         <footer class="board-foot">
-          <span>Board 02 / 04 · Topic map</span>
+          <span>Board 02 / 05 · Topic map</span>
           <span>One building decision can serve several goals</span>
         </footer>
       </section>
@@ -595,7 +633,7 @@
           </aside>
         </div>
         <footer class="board-foot">
-          <span>Board 03 / 04 · Ranking</span>
+          <span>Board 03 / 05 · Ranking</span>
           <span>n = 29 · theme mentions / person</span>
         </footer>
       </section>
@@ -647,8 +685,60 @@
           </article>
         </div>
         <footer class="board-foot">
-          <span>Board 04 / 04 · Insights</span>
+          <span>Board 04 / 05 · Insights</span>
           <span>Source: class CSV responses</span>
+        </footer>
+      </section>
+
+      <!-- BOARD 05 -->
+      <section class="board" data-board="4" aria-label="Board 5">
+        <header class="board-head">
+          <div>
+            <p class="kicker">Friction · anonymous excerpts</p>
+            <h1>Answers that challenged the consensus</h1>
+          </div>
+          <div class="board-meta">
+            <div>Exact wording from the survey</div>
+            <div>Labour · class · consumption · politics · tech doubt</div>
+          </div>
+        </header>
+        <div class="body friction">
+          <figure>
+            <div class="tag">Goal 8 · Studio labour</div>
+            <blockquote>“If possible avoiding unpaid internships, underpaid working hours in architectural studios”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 10 · Housing class</div>
+            <blockquote>“Instead of designing things for the elites… not exclusive housing for more than a million złotych for an apartment, which normal people have no way of affording.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 12 · Anti-consumption</div>
+            <blockquote>“We should avoid designing commercial spaces that are specially created to cause people to spend more money and buy more stuff.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 11 · Un-building</div>
+            <blockquote>“Focus on ‘un-building’… turning abandoned malls, old factories, and empty office towers into vibrant housing instead of eating up new green land.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 12 · Who consumes</div>
+            <blockquote>“Since the richest half of the population drives 80% of global consumption, architects in developed markets must shift from building new to reusing what already exists.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 17 · Developers</div>
+            <blockquote>“Think more about lives of people animals… who live in our designs and less about developers money money.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 5 · Facilities</div>
+            <blockquote>“Make more toilets in womens bathrooms!!!!!!!!! … Make gender neutral baby changing rooms — men are also parents.”</blockquote>
+          </figure>
+          <figure>
+            <div class="tag">Goal 9 · Tech doubt · Goal 10 politics</div>
+            <blockquote>“New technologies cause more errors.” · “they may dupe the designer.” · “Only lobbing.”</blockquote>
+          </figure>
+        </div>
+        <footer class="board-foot">
+          <span>Board 05 / 05 · Contested answers</span>
+          <span>Anonymous · exact survey wording</span>
         </footer>
       </section>
     </div>
