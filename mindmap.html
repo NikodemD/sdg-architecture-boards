@@ -194,6 +194,7 @@
       .map-area { min-height: 48vh; }
       .quotes-panel { max-height: none; }
     }
+    .print-only-boards { display: none; }
     @media print {
       @page { size: landscape; margin: 8mm; }
       body { background: #fff; overflow: visible; }
@@ -203,11 +204,10 @@
         width: 277mm; height: 180mm; max-height: none; aspect-ratio: auto;
         break-after: page; page-break-after: always; margin: 0 auto;
       }
-      .board { height: 180mm; border-color: #bbb; }
-      .print-only-boards { display: block; }
+      .board { height: 180mm; border-color: #bbb; display: grid !important; }
+      .print-only-boards { display: block !important; }
       .screen-board { display: none !important; }
     }
-    .print-only-boards { display: none; }
   </style>
 </head>
 <body>
